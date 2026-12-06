@@ -1,0 +1,271 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email == 'nursaidnasirdinov227@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+             (isSignedIn() &&
+              request.auth.token.email_verified == true &&
+              exists(/databases/$(database)/documents/admin_users/$(request.auth.uid)));
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidSiteSettings(data) {
+      return data.heroTitle is string && data.heroTitle.size() >= 1 && data.heroTitle.size() <= 150 &&
+             data.heroDescription is string && data.heroDescription.size() >= 1 && data.heroDescription.size() <= 600 &&
+             data.mainSlogan is string && data.mainSlogan.size() >= 1 && data.mainSlogan.size() <= 150 &&
+             data.secondarySlogan is string && data.secondarySlogan.size() >= 1 && data.secondarySlogan.size() <= 150 &&
+             data.aboutTitle is string && data.aboutTitle.size() >= 1 && data.aboutTitle.size() <= 120 &&
+             data.aboutDescription is string && data.aboutDescription.size() >= 1 && data.aboutDescription.size() <= 1200 &&
+             (!('mission' in data) || (data.mission is string && data.mission.size() <= 800)) &&
+             (!('vision' in data) || (data.vision is string && data.vision.size() <= 800)) &&
+             (!('learningEnvironment' in data) || (data.learningEnvironment is string && data.learningEnvironment.size() <= 1000)) &&
+             (!('academyPhotos' in data) || (data.academyPhotos is list && data.academyPhotos.size() <= 4 && (data.academyPhotos.size() == 0 || data.academyPhotos[0] is string))) &&
+             (!('stats' in data) || (data.stats is list && data.stats.size() <= 6)) &&
+             data.phonePrimary is string && data.phonePrimary.size() >= 1 && data.phonePrimary.size() <= 40 &&
+             data.phoneSecondary is string && data.phoneSecondary.size() >= 1 && data.phoneSecondary.size() <= 40 &&
+             data.telegramAdmin is string && data.telegramAdmin.size() >= 1 && data.telegramAdmin.size() <= 80 &&
+             data.telegramChannel is string && data.telegramChannel.size() >= 1 && data.telegramChannel.size() <= 80 &&
+             data.mapsUrl is string && data.mapsUrl.size() >= 1 && data.mapsUrl.size() <= 300 &&
+             (!('address' in data) || (data.address is string && data.address.size() <= 200)) &&
+             (!('footerDescription' in data) || (data.footerDescription is string && data.footerDescription.size() <= 500)) &&
+             (!('copyrightText' in data) || (data.copyrightText is string && data.copyrightText.size() <= 150)) &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCourse(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.shortDescription is string && data.shortDescription.size() >= 1 && data.shortDescription.size() <= 400 &&
+             data.fullDescription is string && data.fullDescription.size() <= 2000 &&
+             (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 600)) &&
+             (!('imageBase64' in data) || (data.imageBase64 is string && data.imageBase64.size() <= 350000)) &&
+             (!('priceText' in data) || (data.priceText is string && data.priceText.size() <= 100)) &&
+             (!('durationText' in data) || (data.durationText is string && data.durationText.size() <= 100)) &&
+             (!('scheduleText' in data) || (data.scheduleText is string && data.scheduleText.size() <= 120)) &&
+             (!('ageGroupText' in data) || (data.ageGroupText is string && data.ageGroupText.size() <= 100)) &&
+             data.iconKey is string && data.iconKey.size() <= 50 &&
+             data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 1000 &&
+             data.published is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 150 &&
+             data.description is string && data.description.size() <= 1500 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 80 &&
+             data.mediaType in ['photo', 'video'] &&
+             (!('mediaUrl' in data) || (data.mediaUrl is string && data.mediaUrl.size() <= 600)) &&
+             (!('mediaBase64' in data) || (data.mediaBase64 is string && data.mediaBase64.size() <= 350000)) &&
+             data.publishedDateText is string && data.publishedDateText.size() <= 40 &&
+             data.published is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAdvantage(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.description is string && data.description.size() >= 1 && data.description.size() <= 500 &&
+             data.iconKey is string && data.iconKey.size() <= 50 &&
+             data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 1000 &&
+             data.published is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidContactMessage(data) {
+      return data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+             data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 40 &&
+             data.courseName is string && data.courseName.size() <= 120 &&
+             data.message is string && data.message.size() <= 2000 &&
+             data.read is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAdminUser(data) {
+      return data.email is string && data.email.size() >= 3 && data.email.size() <= 150 &&
+             (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120)) &&
+             data.role in ['admin', 'super_admin'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // --- Collection Rules ---
+    match /site_settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'main';
+      allow list: if false;
+      allow create: if isValidId(settingId) && settingId == 'main' &&
+                       isAdmin() &&
+                       incoming().keys().hasAll([
+                         'heroTitle', 'heroDescription', 'mainSlogan', 'secondarySlogan',
+                         'aboutTitle', 'aboutDescription', 'phonePrimary', 'phoneSecondary',
+                         'telegramAdmin', 'telegramChannel', 'mapsUrl', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'heroTitle', 'heroDescription', 'mainSlogan', 'secondarySlogan',
+                         'aboutTitle', 'aboutDescription', 'mission', 'vision', 'learningEnvironment',
+                         'academyPhotos', 'stats', 'phonePrimary', 'phoneSecondary',
+                         'telegramAdmin', 'telegramChannel', 'mapsUrl', 'address',
+                         'footerDescription', 'copyrightText', 'updatedAt'
+                       ]) &&
+                       isValidSiteSettings(incoming());
+      allow update: if isValidId(settingId) && settingId == 'main' &&
+                       isAdmin() &&
+                       isValidSiteSettings(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'heroTitle', 'heroDescription', 'mainSlogan', 'secondarySlogan',
+                         'aboutTitle', 'aboutDescription', 'mission', 'vision', 'learningEnvironment',
+                         'academyPhotos', 'stats', 'phonePrimary', 'phoneSecondary',
+                         'telegramAdmin', 'telegramChannel', 'mapsUrl', 'address',
+                         'footerDescription', 'copyrightText', 'updatedAt'
+                       ]);
+      allow delete: if false;
+    }
+
+    match /courses/{courseId} {
+      allow get: if isValidId(courseId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isValidId(courseId) &&
+                       isAdmin() &&
+                       incoming().keys().hasAll([
+                         'title', 'shortDescription', 'fullDescription',
+                         'iconKey', 'displayOrder', 'published', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'title', 'shortDescription', 'fullDescription',
+                         'imageUrl', 'imageBase64', 'priceText', 'durationText',
+                         'scheduleText', 'ageGroupText', 'iconKey', 'displayOrder',
+                         'published', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCourse(incoming());
+      allow update: if isValidId(courseId) &&
+                       isAdmin() &&
+                       isValidCourse(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'shortDescription', 'fullDescription',
+                         'imageUrl', 'imageBase64', 'priceText', 'durationText',
+                         'scheduleText', 'ageGroupText', 'iconKey', 'displayOrder',
+                         'published', 'updatedAt'
+                       ]);
+      allow delete: if isValidId(courseId) && isAdmin();
+    }
+
+    match /gallery/{itemId} {
+      allow get: if isValidId(itemId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isValidId(itemId) &&
+                       isAdmin() &&
+                       incoming().keys().hasAll([
+                         'title', 'description', 'category', 'mediaType',
+                         'publishedDateText', 'published', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'title', 'description', 'category', 'mediaType',
+                         'mediaUrl', 'mediaBase64', 'publishedDateText',
+                         'published', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidGalleryItem(incoming());
+      allow update: if isValidId(itemId) &&
+                       isAdmin() &&
+                       isValidGalleryItem(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'description', 'category', 'mediaType',
+                         'mediaUrl', 'mediaBase64', 'publishedDateText',
+                         'published', 'updatedAt'
+                       ]);
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    match /advantages/{advantageId} {
+      allow get: if isValidId(advantageId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isValidId(advantageId) &&
+                       isAdmin() &&
+                       incoming().keys().hasAll([
+                         'title', 'description', 'iconKey', 'displayOrder',
+                         'published', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'title', 'description', 'iconKey', 'displayOrder',
+                         'published', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidAdvantage(incoming());
+      allow update: if isValidId(advantageId) &&
+                       isAdmin() &&
+                       isValidAdvantage(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'description', 'iconKey', 'displayOrder',
+                         'published', 'updatedAt'
+                       ]);
+      allow delete: if isValidId(advantageId) && isAdmin();
+    }
+
+    match /contact_messages/{messageId} {
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId) &&
+                       incoming().keys().hasAll([
+                         'fullName', 'phone', 'courseName', 'message',
+                         'read', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'fullName', 'phone', 'courseName', 'message',
+                         'read', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().read == false &&
+                       isValidContactMessage(incoming());
+      allow update: if isValidId(messageId) &&
+                       isAdmin() &&
+                       isValidContactMessage(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['read', 'updatedAt']);
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+
+    match /admin_users/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) &&
+                       isAdmin() &&
+                       incoming().keys().hasAll(['email', 'role', 'createdAt']) &&
+                       incoming().keys().hasOnly(['email', 'displayName', 'role', 'createdAt']) &&
+                       isValidAdminUser(incoming());
+      allow update: if isValidId(uid) &&
+                       isAdmin() &&
+                       isValidAdminUser(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'role']);
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Public website configuration, hero copy, slogans, about info, statistics, contact links, and footer content for Campus IT Academy.",
+      "type": "object",
+      "properties": {
+        "heroTitle": { "type": "string" },
+        "heroDescription": { "type": "string" },
+        "mainSlogan": { "type": "string" },
+        "secondarySlogan": { "type": "string" },
+        "aboutTitle": { "type": "string" },
+        "aboutDescription": { "type": "string" },
+        "mission": { "type": "string" },
+        "vision": { "type": "string" },
+        "learningEnvironment": { "type": "string" },
+        "academyPhotos": { "type": "array" },
+        "stats": { "type": "array" },
+        "phonePrimary": { "type": "string" },
+        "phoneSecondary": { "type": "string" },
+        "telegramAdmin": { "type": "string" },
+        "telegramChannel": { "type": "string" },
+        "mapsUrl": { "type": "string" },
+        "address": { "type": "string" },
+        "footerDescription": { "type": "string" },
+        "copyrightText": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "heroTitle",
+        "heroDescription",
+        "mainSlogan",
+        "secondarySlogan",
+        "aboutTitle",
+        "aboutDescription",
+        "phonePrimary",
+        "phoneSecondary",
+        "telegramAdmin",
+        "telegramChannel",
+        "mapsUrl",
+        "updatedAt"
+      ]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "IT academy course card and detailed curriculum information.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "shortDescription": { "type": "string" },
+        "fullDescription": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "imageBase64": { "type": "string" },
+        "priceText": { "type": "string" },
+        "durationText": { "type": "string" },
+        "scheduleText": { "type": "string" },
+        "ageGroupText": { "type": "string" },
+        "iconKey": { "type": "string" },
+        "displayOrder": { "type": "integer" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "shortDescription",
+        "fullDescription",
+        "iconKey",
+        "displayOrder",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Lesson photo or video post in the Campus IT Academy gallery.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["photo", "video"] },
+        "mediaUrl": { "type": "string" },
+        "mediaBase64": { "type": "string" },
+        "publishedDateText": { "type": "string" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "description",
+        "category",
+        "mediaType",
+        "publishedDateText",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Advantage": {
+      "title": "Advantage",
+      "description": "Why choose Campus IT Academy feature card.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "iconKey": { "type": "string" },
+        "displayOrder": { "type": "integer" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "description",
+        "iconKey",
+        "displayOrder",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Visitor inquiry or course registration request submitted via the contact form.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "phone": { "type": "string" },
+        "courseName": { "type": "string" },
+        "message": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "fullName",
+        "phone",
+        "courseName",
+        "message",
+        "read",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator account record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "super_admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Singleton site settings document (main)."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "Courses offered by Campus IT Academy."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Published and draft lesson moments (photos and videos)."
+    },
+    "/advantages/{advantageId}": {
+      "schema": { "$ref": "#/entities/Advantage" },
+      "description": "Editable feature cards for Why Choose Us section."
+    },
+    "/contact_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Visitor contact and registration submissions."
+    },
+    "/admin_users/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized administrator records keyed by Firebase Auth UID."
+    }
+  }
+}

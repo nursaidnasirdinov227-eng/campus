@@ -1,0 +1,6 @@
+{
+  "name": "Campus IT",
+  "description": "Campus IT Academy — zamonaviy dasturlash, robototexnika, grafik dizayn va sun'iy intellekt ta'lim markazi ilovasi hamda admin boshqaruv paneli.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

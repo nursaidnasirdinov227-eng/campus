@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Campus IT</string>
+    <string name="nav_home">Bosh sahifa</string>
+    <string name="nav_courses">Kurslar</string>
+    <string name="nav_gallery">Galereya</string>
+    <string name="nav_about">Markaz</string>
+    <string name="nav_admin">Admin</string>
+    <string name="cd_academy_logo">Campus IT Academy logotipi</string>
+    <string name="cd_hero_banner">Campus IT Academy o\'quv muhiti</string>
+    <string name="cd_close">Yopish</string>
+    <string name="cd_play_video">Videoni ijro etish</string>
+    <string name="error_campus_generic">Xatolik yuz berdi. Qayta urinib ko\'ring.</string>
+</resources>
